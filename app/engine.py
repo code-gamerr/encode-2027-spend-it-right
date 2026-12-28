@@ -80,10 +80,17 @@ class SpendItRightEngine:
         tl = goal_text.lower()
         budget = self.parse_budget_inr(goal_text, default=1000000)
 
-        # Score topics
+        # Score topics (product/category nouns outweigh generic audience words like college/students)
+        audience_words = {"college", "student", "students", "campus", "university"}
         scores = {}
         for t, kws in GOAL_TOPIC_HINTS.items():
-            s = sum(2 if re.search(r"\b" + re.escape(k) + r"\b", tl) else (1 if k in tl else 0) for k in kws)
+            s = 0.0
+            for k in kws:
+                w = 0.6 if k in audience_words else 2.5
+                if re.search(r"\b" + re.escape(k) + r"\b", tl):
+                    s += w
+                elif k in tl:
+                    s += w * 0.5
             scores[t] = s
         ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)
         primary_topic = ranked[0][0] if ranked[0][1] > 0 else "skincare_beauty"
