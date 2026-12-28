@@ -575,6 +575,13 @@ footer{max-width:1400px; margin:0 auto; padding:0 28px 40px; color:var(--faint);
   *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important}
   html{scroll-behavior:auto}
 }
+.approval{scroll-margin-top:90px}
+.approval-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px}
+.approval-row b{display:block;font-size:14px;margin-bottom:3px}
+.approval-row p{margin:0;font-size:12.5px;color:var(--muted)}
+.approval-actions{display:flex;gap:8px;flex-wrap:wrap}
+.approval.is-approved{border-color:#8DBF8A;background:#17251b}
+.approval.is-approved b{color:#A9D5A3}
 </style>
 </head>
 <body>
@@ -660,6 +667,7 @@ footer{max-width:1400px; margin:0 auto; padding:0 28px 40px; color:var(--faint);
     <div id="results" class="hidden">
       <div class="results">
         <div class="col">
+          <section class="panel approval" id="approvalPanel" aria-label="Manager approval"></section>
           <div id="diffSlot"></div>
           <article class="summary" id="summary" aria-label="Plan summary"></article>
           <div class="agents" id="agents"></div>
@@ -1058,7 +1066,7 @@ function renderSummary(plan, animate){
         '<div class="kpi"><div class="k">Total spend</div><div class="v cur">' + inrShort(s.total_spend_inr) + '</div><div class="s cur">' + inr(s.total_spend_inr) + ' · ' + s.num_creators + ' creators · ' + s.total_posts + ' posts</div></div>' +
         '<div class="kpi"><div class="k">Cost / 1k engagement</div><div class="v cur">' + inr(s.cost_per_1k_eng_inr) + '</div><div class="s">spend ÷ predicted median</div></div>' +
         '<div class="kpi"><div class="k">Audit exposure</div><div class="v mono">' + s.our_audit_flags + '<span style="color:var(--paper-muted); font-size:.6em"> vs ' + s.most_followed_audit_flags + '</span></div><div class="s">creators needing verification, plan vs most-followed</div></div>' +
-        (s.cost_per_1k_eng_lo != null ? '<div class="kpi" style="grid-column:1/-1"><div class="k">Cost / 1k engagement · 80% range</div><div class="v cur">' + inr(s.cost_per_1k_eng_lo) + ' – ' + inr(s.cost_per_1k_eng_hi) + '</div><div class="s">lower cost when engagement lands near the top of its range</div></div>' : (s.est_views_p50_simulated != null ? '<div class="kpi" style="grid-column:1/-1"><div class="k">Estimated views · simulated (8× engagement)</div><div class="v mono">' + num(s.est_views_p50_simulated) + '</div><div class="s">80% range <span class="mono">' + num(s.est_views_p10_simulated) + ' – ' + num(s.est_views_p90_simulated) + '</span></div></div>' : '')) +
+        (s.cost_per_1k_eng_lo != null ? '<div class="kpi" style="grid-column:1/-1"><div class="k">Cost / 1k engagement · 80% range</div><div class="v cur">' + inr(s.cost_per_1k_eng_lo) + ' – ' + inr(s.cost_per_1k_eng_hi) + '</div><div class="s">lower cost when engagement lands near the top of its range</div></div>' : '') +
       '</div>' +
     '</div>';
   if (animate) countUp($("hmVal"), s.expected_engagement_p50, num, 1000);
@@ -1269,8 +1277,44 @@ function renderResults(animate){
   renderSummary(plan, animate !== false);
   renderAgents(plan); renderPicks(plan); renderDisagreements(plan); renderTradeoffs(plan); renderAlts(plan);
   renderSensitivityControls(plan); renderQChips(plan); renderChat();
+  renderApproval();
   $("results").classList.remove("hidden");
 }
+
+/* ================= manager approval ================= */
+function renderApproval(){
+  var plan=state.plan; if(!plan) return;
+  var s=plan.summary;
+  var approved=state.approvedPlan===plan;
+  var box=$("approvalPanel");
+  box.classList.toggle("is-approved",approved);
+  box.innerHTML='<div class="approval-row"><div role="status"><b>'+(approved?"Plan approved":"Review and approve")+'</b><p>'+
+    (approved
+      ? esc(s.num_creators+" creators, "+s.total_posts+" posts, "+inr(s.total_spend_inr)+" total spend. Ready for creator outreach.")
+      : "Approve this plan when you are ready, or question and change it first.")+
+    '</p></div><div class="approval-actions">'+
+    (approved
+      ? '<button type="button" class="btn btn-ghost btn-sm" id="downloadBriefBtn">Download brief (JSON)</button>'
+      : '<button type="button" class="btn btn-ember btn-sm" id="approveBtn">Approve plan</button>')+
+    '</div></div>';
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest("#approveBtn")){
+    if(!state.plan || pushBusy || state.busy) return;
+    state.approvedPlan=state.plan;
+    renderApproval();
+    $("approvalPanel").scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
+  }
+  if(e.target.closest("#downloadBriefBtn")){
+    if(!state.plan || state.approvedPlan!==state.plan) return;
+    var data=Object.assign({status:"approved",approved_at:new Date().toISOString()},state.plan);
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="spend_it_right_approved_plan.json";a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  }
+});
 
 /* ================= pushback ================= */
 var pushBusy = false;
