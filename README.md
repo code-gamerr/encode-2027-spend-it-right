@@ -29,7 +29,9 @@ An AI-native decision co-pilot that turns a plain-English campaign goal and budg
 | **Check 2a: Recent Avg Baseline** | Creator 5-Post Rolling Avg (n=8,336) | MAE 0.3341, RMSE 0.4803, R² 0.9022, Spearman 0.9403, MdAPE 23.05% |
 | **Check 2b: Zero-Shot LLM Baseline** | Llama-3.1-8B-Instruct vs Intel (n=100 slice) | LLM MAE **0.9898** (MdAPE 71.93%) vs Intel MAE **0.2493** (MdAPE **18.35%**) |
 | **Check 3: 80% Confidence Calibration** | Raw Q10–Q90 → Conformal CQR (n=8,336) | 74.06% → **79.69%** empirical coverage (target: 80.0%) |
-| **Check 4: Plan Backtest (₹10L cap)** | 5 Campaigns on Real 2019 Posts vs Most-Followed | **+214.8% avg real engagement per ₹1,000 spent** (0 flagged creators vs 10 in naive baseline) |
+| **Check 4: Plan Backtest (₹10L cap)** | 5 Campaigns on Real 2019 Posts vs Most-Followed | **+214.8% avg per-rupee efficiency lift** (real engagement per ₹1,000 spent); **−36.1% avg raw lift in total engagement** (0 flagged creators vs 10 in naive baseline) |
+
+Check 4's +214.8% measures **per-rupee efficiency only**, averaged across five campaigns. The same backtest shows **−36.1% average raw lift**: Spend It Right generated less total engagement than the most-followed baseline because it spent less and left part of each budget unallocated.
 
 ## Reproduce Locally
 

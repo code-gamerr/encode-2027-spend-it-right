@@ -143,6 +143,11 @@ ev["check4_plan_backtest_2019"] = {
     "campaigns": backtest_results,
     "avg_real_lift_vs_most_followed_pct": avg_lift,
     "avg_efficiency_lift_per_rupee_pct": avg_eff_lift,
+    "interpretation": (
+        f"Across {len(backtest_results)} campaigns, average per-rupee efficiency lift was {avg_eff_lift:+.1f}% "
+        f"versus the most-followed baseline. Average raw lift in total engagement was {avg_lift:+.1f}%. "
+        "The efficiency gain does not mean higher total engagement: Spend It Right spent less and left part of the budget unallocated."
+    ),
     "pricing_source": "KollabKit India Instagram Influencer Rate Card (Oct 2026, https://kollabkit.com/blog/influencer-cost-per-post-india/): continuous piecewise-linear INR benchmark by follower tier (Rs 1K-3K Nano, Rs 3K-10K Micro, Rs 10K-30K Mid, Rs 30K-70K Macro, Rs 70K + Rs 133.3/1K above 500K, +15% Fashion/Beauty). All engagement outcomes are REAL 2019 held-out posts."
 }
 with open(os.path.join(ART_DIR, "eval_metrics.json"), "w") as f:
@@ -157,7 +162,10 @@ foll_vals = [(b["most_followed_real_2019_eng"] / max(b["most_followed_spend"],1)
 names = [b["campaign"].replace(" ", "\n", 1) for b in backtest_results]
 b1 = ax.bar(x - w/2, our_vals, w, label="Spend It Right (3-Agent Co-Pilot)", color="#0F766E")
 b2 = ax.bar(x + w/2, foll_vals, w, label="Most-Followed Creators Baseline", color="#94A3B8")
-ax.set_title("Check 4: Realized 2019 Engagement per ₹1,000 Spent (KollabKit 2026 India Rate Card, Max 10 Creators)", fontsize=9.5, fontweight="bold", color="#0F172A")
+ax.set_title(
+    "Check 4: Realized 2019 Engagement per ₹1,000 Spent (KollabKit 2026 India Rate Card, Max 10 Creators)\n"
+    f"Average per-rupee efficiency lift {avg_eff_lift:+.1f}% | Average raw total engagement lift {avg_lift:+.1f}%",
+    fontsize=9.5, fontweight="bold", color="#0F172A")
 ax.set_ylabel("Real 2019 Engagement per ₹1,000", fontsize=9)
 ax.set_xticks(x); ax.set_xticklabels(names, fontsize=8.5)
 ax.legend(frameon=False, fontsize=8.5); ax.grid(axis="y", linestyle="--", alpha=0.4)

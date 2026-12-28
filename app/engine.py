@@ -432,7 +432,10 @@ class SpendItRightEngine:
         alternatives = held_back[:6]
 
         tradeoffs = [
-            f"Gave up {max(0, foll_followers - our_followers):,} raw follower count compared to picking the most-followed creators, in exchange for {vs_foll_pct:+.1f}% higher predicted engagement on the same budget.",
+            f"Follower count difference versus picking the most-followed creators under the same budget cap: {our_followers - foll_followers:+,}. "
+            f"Predicted engagement per rupee: {vs_foll_pct:+.1f}% versus the most-followed baseline "
+            f"(this plan spends ₹{total_spend:,}; the baseline spends ₹{foll_spend:,}). "
+            f"Total predicted engagement: {int(exp_p50):,} versus {int(foll_p50):,}.",
             f"Kept unallocated reserve of ₹{budget - total_spend:,} rather than forcing spend into low-confidence or audit-flagged accounts.",
             f"Audit exposure: {our_flags} creator(s) needing verification in our plan vs {foll_flags} in the naive most-followed plan."
         ]
@@ -518,7 +521,7 @@ class SpendItRightEngine:
             return {"reply": reply, "plan_changed": False, "plan": current_plan, "diff": None}
 
         changes = []
-        # 2. Budget change ("cut budget to ₹6,00,000", "increase to 15 lakh")
+        # 2. Budget change ("cut budget to ₹1.5 lakh", "increase to 15 lakh")
         if re.search(r"\b(budget|cut|reduce|increase|raise|lakh|lac|₹|rs\.?|inr|\d{5,})\b", ml):
             new_b = self.parse_budget_inr(msg, default=0)
             if new_b >= 100000 and new_b != new_spec["budget_inr"]:
@@ -550,11 +553,14 @@ class SpendItRightEngine:
         if re.search(r"\b(tutorial|how to|guide|routine)\b", ml):
             new_spec["prefer_tutorials"] = True
             changes.append("prioritized tutorial/routine format")
-        if re.search(r"\b(conservative|safer|lower risk|less risk)\b", ml):
-            new_spec["uncertainty_aversion"] = 0.60
-            changes.append("raised uncertainty aversion (favoring narrower 80% intervals)")
-        if re.search(r"\b(aggressive|upside|higher risk|growth)\b", ml):
-            new_spec["uncertainty_aversion"] = 0.15
+        conservative = bool(re.search(r"\b(conservative|safer|lower risk|less risk)\b", ml))
+        aggressive = bool(re.search(r"\b(aggressive|upside|higher risk|growth)\b", ml))
+        old_lam = float(current_spec.get("uncertainty_aversion", 0.35))
+        if conservative:
+            new_spec["uncertainty_aversion"] = max(old_lam, 0.60)
+            changes.append("raised uncertainty aversion (giving more weight to lower-bound engagement)")
+        elif aggressive:
+            new_spec["uncertainty_aversion"] = min(old_lam, 0.15)
             changes.append("lowered uncertainty aversion (favoring higher upside)")
 
         if not changes:
@@ -564,17 +570,98 @@ class SpendItRightEngine:
                 changes.append(f"re-planned for new goal ({new_spec['primary_topic_label']}, ₹{new_spec['budget_inr']:,})")
             else:
                 return {
-                    "reply": "Try asking me things like 'Cut the budget to ₹6,00,000', 'Why not CR-XXX?', 'Swap in CR-XXX anyway', 'Strict audit — Clear creators only', or 'Focus on micro-creators'.",
+                    "reply": "Try asking me things like 'Cut the budget to ₹1.5 lakh', 'Why not CR-XXX?', 'Swap in CR-XXX anyway', 'Strict audit — Clear creators only', or 'Focus on micro-creators'.",
                     "plan_changed": False,
                     "plan": current_plan,
                     "diff": None,
                 }
 
+        def allocations(plan):
+            return {p["creator_id"]: (p["posts"], p["spend_inr"]) for p in plan["picks"]}
+
+        def allocation_changed(plan):
+            return allocations(plan) != allocations(current_plan)
+
         new_plan = self.build_plan(new_spec)
+
+        # Reordering the same creators is not an allocation change. If the first
+        # risk setting does not alter allocations, try progressively stronger ones.
+        if (conservative or aggressive) and not allocation_changed(new_plan):
+            if conservative:
+                candidates = [v for v in (0.70, 0.80, 0.90, 1.0) if v > float(new_spec["uncertainty_aversion"])]
+            else:
+                candidates = [v for v in (0.10, 0.05, 0.0) if v < float(new_spec["uncertainty_aversion"])]
+            for value in candidates:
+                trial_spec = copy.deepcopy(new_spec)
+                trial_spec["uncertainty_aversion"] = value
+                trial_plan = self.build_plan(trial_spec)
+                if allocation_changed(trial_plan):
+                    new_spec, new_plan = trial_spec, trial_plan
+                    break
+
+        # If raising uncertainty aversion alone cannot change the allocation,
+        # reduce exposure by excluding creators that need audit verification.
+        if conservative and not allocation_changed(new_plan) and not new_spec.get("strict_audit", False):
+            trial_spec = copy.deepcopy(new_spec)
+            trial_spec["uncertainty_aversion"] = 1.0
+            trial_spec["strict_audit"] = True
+            trial_plan = self.build_plan(trial_spec)
+            if allocation_changed(trial_plan) and trial_plan["picks"]:
+                new_spec, new_plan = trial_spec, trial_plan
+                changes.append("restricted the plan to Clear-status creators")
+
+        budget_changed = int(new_spec["budget_inr"]) != int(current_spec["budget_inr"])
+        if not allocation_changed(new_plan):
+            if budget_changed:
+                diff = {
+                    "spend_delta_inr": 0,
+                    "eng_delta_p50": 0,
+                    "added": [],
+                    "removed": [],
+                    "resized": [],
+                }
+                # Keep the requested budget cap, but do not claim other settings
+                # changed the creator allocation.
+                kept_spec = copy.deepcopy(current_spec)
+                kept_spec["budget_inr"] = new_spec["budget_inr"]
+                kept_plan = self.build_plan(kept_spec)
+                reply = (
+                    f"Budget cap changed from ₹{int(current_spec['budget_inr']):,} to ₹{int(new_spec['budget_inr']):,}. "
+                    f"Creator allocations are unchanged: the plan still spends ₹{kept_plan['summary']['total_spend_inr']:,} "
+                    f"on the same creators and posts."
+                )
+                return {"reply": reply, "plan_changed": True, "plan": kept_plan, "diff": diff}
+            if conservative:
+                reply = (
+                    "Plan unchanged. Raising uncertainty aversion, up to relying entirely on lower-bound engagement, "
+                    "and checking stricter audit settings did not produce a different creator allocation under the current constraints. "
+                    "The existing creators and post counts are retained."
+                )
+            elif aggressive:
+                reply = (
+                    "Plan unchanged. Lowering uncertainty aversion did not produce a different creator allocation "
+                    "under the current constraints. The existing creators and post counts are retained."
+                )
+            else:
+                reply = (
+                    "Plan unchanged. This request does not change which creators are selected or how many posts they receive "
+                    "under the current constraints. The existing plan is retained."
+                )
+            return {"reply": reply, "plan_changed": False, "plan": current_plan, "diff": None}
+
+        if conservative or aggressive:
+            new_lam = float(new_spec.get("uncertainty_aversion", 0.35))
+            changes = [
+                (c + f" from {old_lam:.2f} to {new_lam:.2f}") if ("uncertainty aversion" in c) else c
+                for c in changes
+            ]
+
         old_ids = {p["creator_id"] for p in current_plan["picks"]}
         new_ids = {p["creator_id"] for p in new_plan["picks"]}
         added = sorted(new_ids - old_ids)
         removed = sorted(old_ids - new_ids)
+        before_alloc, after_alloc = allocations(current_plan), allocations(new_plan)
+        resized = sorted(c for c in old_ids & new_ids if before_alloc[c] != after_alloc[c])
         spend_delta = new_plan["summary"]["total_spend_inr"] - current_plan["summary"]["total_spend_inr"]
         eng_delta = new_plan["summary"]["expected_engagement_p50"] - current_plan["summary"]["expected_engagement_p50"]
 
@@ -583,6 +670,7 @@ class SpendItRightEngine:
             "eng_delta_p50": eng_delta,
             "added": added,
             "removed": removed,
+            "resized": resized,
         }
         reply = (
             f"Updated plan: " + "; ".join(changes) + ". "
@@ -594,4 +682,6 @@ class SpendItRightEngine:
             reply += f" Added: {', '.join(added)}."
         if removed:
             reply += f" Dropped: {', '.join(removed)}."
+        if resized:
+            reply += f" Changed post counts: {', '.join(resized)}."
         return {"reply": reply, "plan_changed": True, "plan": new_plan, "diff": diff}

@@ -379,6 +379,33 @@ for t in TOPICS:
 # ------------------------------------------------------------------
 print("6. Training Campaign Auditor IsolationForest on pre-2019 creator profiles...", flush=True)
 creator_rows = []
+def kollabkit_india_rate_inr(followers: int, primary_topic: str) -> int:
+    """
+    Documented 2026 India Instagram Feed Carousel Rate Card
+    Source: KollabKit (Oct 23, 2026), https://kollabkit.com/blog/influencer-cost-per-post-india/
+      1K-10K (Nano):     Rs 1,000 - Rs 3,000
+      10K-50K (Micro):   Rs 3,000 - Rs 10,000
+      50K-200K (Mid):    Rs 10,000 - Rs 30,000  (slope: Rs 133.3 / 1K)
+      200K-500K (Macro): Rs 30,000 - Rs 70,000  (slope: Rs 133.3 / 1K)
+      500K+ (Mega):      Rs 70,000 + Rs 133.3 per additional 1K followers (continuous slope from Macro tier)
+    Niche adjustment (documented in source): +15% for Fashion & Beauty verticals.
+    """
+    f = float(max(followers, 1000))
+    if f <= 10000:
+        base = 1000.0 + (f - 1000.0) / 9000.0 * 2000.0
+    elif f <= 50000:
+        base = 3000.0 + (f - 10000.0) / 40000.0 * 7000.0
+    elif f <= 200000:
+        base = 10000.0 + (f - 50000.0) / 150000.0 * 20000.0
+    elif f <= 500000:
+        base = 30000.0 + (f - 200000.0) / 300000.0 * 40000.0
+    else:
+        base = 70000.0 + ((f - 500000.0) / 1000.0) * (40000.0 / 300.0)
+    if primary_topic in ("skincare_beauty", "fashion_style"):
+        base *= 1.15
+    return int(max(1000, round(base / 500.0) * 500))
+
+
 for cid, grp in pre_df.groupby("creator_id"):
     likes = grp["like_count"].to_numpy(dtype=float)
     comms = grp["comment_count"].to_numpy(dtype=float)
@@ -401,11 +428,9 @@ for cid, grp in pre_df.groupby("creator_id"):
     topic_dist = (grp["topic"].value_counts(normalize=True)).to_dict()
     topic_counts = grp["topic"].value_counts().to_dict()
 
-    # Simulated Indian market rate per post in INR (clearly labeled simulated!)
-    # Realistic INR pricing: micro ~₹25k-₹80k, mid ~₹80k-₹2.5L, macro ~₹2.5L-₹6L
-    base_inr = 12000.0 + 18.0 * (foll ** 0.72) + 8.0 * (med_eng ** 0.65)
-    # Round to nearest ₹5,000, cap between ₹25,000 and ₹6,50,000
-    fee_inr = int(np.clip(round(base_inr / 5000.0) * 5000, 25000, 650000))
+    # Cited KollabKit 2026 India Instagram rate card
+    # https://kollabkit.com/blog/influencer-cost-per-post-india/
+    fee_inr = kollabkit_india_rate_inr(int(foll), primary_topic)
 
     # Tier label
     if foll < 25000:
@@ -448,7 +473,7 @@ for cid, grp in pre_df.groupby("creator_id"):
         "followers": int(foll),
         "following": int(grp["Following"].iloc[0]),
         "n_pre_posts": int(len(grp)),
-        "fee_inr_simulated": fee_inr,
+        "fee_inr": fee_inr,
         "med_eng": round(med_eng, 1),
         "mean_eng": round(mean_eng, 1),
         "c2l_ratio": round(c2l, 4),
@@ -596,11 +621,11 @@ for camp in BACKTEST_CAMPAIGNS:
         fit = 0.5 + 0.5 * min(1.0, r["topic_share"].get(t, 0.0) * 2.5)
         audit_mult = 1.0 if r["audit_status"] == "Clear" else (0.78 if r["audit_status"] == "Verify" else 0.35)
         risk_adj_eng = (0.65 * p50 + 0.35 * p10) * fit * audit_mult
-        roi = risk_adj_eng / r["fee_inr_simulated"]
+        roi = risk_adj_eng / r["fee_inr"]
         max_posts = 2 if r["audit_status"] == "Clear" else (1 if r["audit_status"] == "Verify" else 0)
         scored.append({
             "creator_id": r["creator_id"],
-            "fee": int(r["fee_inr_simulated"]),
+            "fee": int(r["fee_inr"]),
             "followers": int(r["followers"]),
             "audit_status": r["audit_status"],
             "p50": p50, "roi": roi, "max_posts": max_posts,
@@ -705,7 +730,7 @@ eval_summary = {
     "check4_plan_backtest_2019": {
         "campaigns": backtest_results,
         "avg_real_lift_vs_most_followed_pct": round(avg_lift, 1),
-        "pricing_note": "Creator fees in INR (Rs. 25,000 to Rs. 6,50,000) are simulated using a transparent follower + engagement rate card; all engagement outcomes are REAL 2019 held-out posts."
+        "pricing_note": "Creator fees in INR use the KollabKit 2026 India Instagram rate card (https://kollabkit.com/blog/influencer-cost-per-post-india/). All engagement outcomes are REAL 2019 held-out posts. This initial backtest reports raw total engagement; scripts/update_rate_card.py produces the final per-rupee efficiency results and also reports raw lift.",
     }
 }
 with open(os.path.join(ART_DIR, "eval_metrics.json"), "w") as f:
@@ -764,7 +789,7 @@ ax.set_xticklabels(names, fontsize=8.5)
 ax.legend(frameon=False, fontsize=8.5)
 ax.grid(axis="y", linestyle="--", alpha=0.4)
 for bar, b in zip(b1, backtest_results):
-    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + max(our_vals)*0.02, f"+{b['real_lift_vs_most_followed_pct']:.0f}%", ha="center", va="bottom", fontsize=8, fontweight="bold", color="#0F766E")
+    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + max(our_vals)*0.02, f"{b['real_lift_vs_most_followed_pct']:+.0f}%", ha="center", va="bottom", fontsize=8, fontweight="bold", color="#0F766E")
 plt.tight_layout()
 plt.savefig(os.path.join(CHART_DIR, "plan_backtest_2019.png"), bbox_inches="tight")
 plt.close()

@@ -183,6 +183,7 @@
     ],
     "avg_real_lift_vs_most_followed_pct": -36.1,
     "avg_efficiency_lift_per_rupee_pct": 214.8,
+    "interpretation": "Across 5 campaigns, average per-rupee efficiency lift was +214.8% versus the most-followed baseline. Average raw lift in total engagement was -36.1%. The efficiency gain does not mean higher total engagement: Spend It Right spent less and left part of the budget unallocated.",
     "pricing_source": "KollabKit India Instagram Influencer Rate Card (Oct 2026, https://kollabkit.com/blog/influencer-cost-per-post-india/): continuous piecewise-linear INR benchmark by follower tier (Rs 1K-3K Nano, Rs 3K-10K Micro, Rs 10K-30K Mid, Rs 30K-70K Macro, Rs 70K + Rs 133.3/1K above 500K, +15% Fashion/Beauty). All engagement outcomes are REAL 2019 held-out posts."
   }
 }
