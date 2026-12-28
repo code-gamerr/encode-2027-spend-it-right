@@ -147,7 +147,7 @@
       <div>
         <div class="card">
           <div class="card-title">
-            <h3>Recommended Spending Plan <span class="badge b-sim">Simulated INR Rates · Real Post Model</span></h3>
+            <h3>Recommended Spending Plan <span class="badge b-sim">KollabKit 2026 India Rate Card · Real Post Model</span></h3>
             <button class="btn-primary" style="padding:8px 16px;font-size:13px;" onclick="approvePlan()">Approve Plan</button>
           </div>
           <div id="picksList"></div>
@@ -295,8 +295,8 @@ function renderPlan(plan) {
     "<div class='sub'>" + s.num_creators + " creators · " + s.total_posts + " posts · " + fmtINR(s.remaining_inr) + " reserve</div></div>" +
     "<div class='kpi'><div class='lbl'>Expected Engagement (80% Range)</div><div class='val'>" + fmtNum(s.expected_engagement_p50) + "</div>" +
     "<div class='sub'>Calibrated 80%: " + fmtNum(s.expected_engagement_p10) + " – " + fmtNum(s.expected_engagement_p90) + "</div></div>" +
-    "<div class='kpi'><div class='lbl'>Est. Views (Simulated 8x)</div><div class='val'>" + fmtNum(s.est_views_p50_simulated) + "</div>" +
-    "<div class='sub'>Range: " + fmtNum(s.est_views_p10_simulated) + " – " + fmtNum(s.est_views_p90_simulated) + "</div></div>" +
+    "<div class='kpi'><div class='lbl'>Cost per 1K Engagements</div><div class='val'>" + fmtINR(Math.round(s.cost_per_1k_eng_inr)) + "</div>" +
+    "<div class='sub'>80% range: " + fmtINR(Math.round(s.cost_per_1k_eng_lo)) + " – " + fmtINR(Math.round(s.cost_per_1k_eng_hi)) + "</div></div>" +
     "<div class='kpi'><div class='lbl'>vs. Most-Followed Creators</div><div class='val' style='color:" + (s.vs_most_followed_pct >= 0 ? "#0F766E" : "#B45309") + "'>" + signStr(s.vs_most_followed_pct) + "%</div>" +
     "<div class='sub'>Audit flags: " + s.our_audit_flags + " (ours) vs " + s.most_followed_audit_flags + " (naive)</div></div>";
 
@@ -469,7 +469,7 @@ async function loadEvaluation() {
         b.our_flagged_creators + " vs " + b.most_followed_flagged_creators + "</td></tr>";
     }).join("") +
     "</tbody></table><p style='font-size:12.5px;color:var(--muted);margin-top:8px;'><strong>Average real 2019 engagement lift vs. Most-Followed Creators: +" +
-    c4.avg_real_lift_vs_most_followed_pct + "%.</strong> " + c4.pricing_note + "</p>";
+    c4.avg_real_lift_vs_most_followed_pct + "%.</strong> " + c4.pricing_source + "</p>";
 }
 
 window.addEventListener("DOMContentLoaded", function() { runPlan(); });

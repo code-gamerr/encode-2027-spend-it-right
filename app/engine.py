@@ -243,7 +243,7 @@ class SpendItRightEngine:
             status = c["audit_status"]
             if status == "Clear":
                 audit_mult = 1.0
-                max_posts = 2
+                max_posts = 3
             elif status == "Verify":
                 audit_mult = 0.78
                 max_posts = 0 if strict_audit else 1
@@ -253,7 +253,7 @@ class SpendItRightEngine:
 
             # Risk-adjusted expected engagement (explicitly blends p50 and conservative p10)
             risk_eng = ((1.0 - lam) * p50 + lam * p10) * brand_fit * audit_mult * trend_mult
-            fee = int(c["fee_inr_simulated"])
+            fee = int(c["fee_inr"])
             roi = risk_eng / max(fee, 1)
 
             # Plain-English reasoning & honest uncertainty
@@ -336,6 +336,8 @@ class SpendItRightEngine:
 
         # Greedy risk-adjusted ROI knapsack
         for cand in sorted(scored, key=lambda x: x["roi_score"], reverse=True):
+            if len(picked) >= 10:
+                break
             cid = cand["creator_id"]
             if cid in picked_ids or cid in excluded or cand["max_posts"] == 0:
                 continue
@@ -365,16 +367,18 @@ class SpendItRightEngine:
         exp_p50 = sum(p["posts"] * p["pred_p50"] for p in picked)
         exp_p10 = sum(p["posts"] * p["pred_p10"] for p in picked)
         exp_p90 = sum(p["posts"] * p["pred_p90"] for p in picked)
-        # Clearly labeled simulated views multiplier (8x total engagement)
-        est_views_p50 = int(exp_p50 * 8)
-        est_views_p10 = int(exp_p10 * 8)
-        est_views_p90 = int(exp_p90 * 8)
+        # Real Cost per 1,000 Expected Engagements (CPE) + 80% calibrated bounds
+        cpe_p50 = round((total_spend / max(exp_p50, 1)) * 1000.0, 1)
+        cpe_lo = round((total_spend / max(exp_p90, 1)) * 1000.0, 1)
+        cpe_hi = round((total_spend / max(exp_p10, 1)) * 1000.0, 1)
 
         # Compare against Most-Followed baseline at the exact same budget
         rem_f = budget
         foll_picks = []
         for cand in sorted(scored, key=lambda x: x["followers"], reverse=True):
-            posts = min(2, rem_f // cand["fee_inr"])
+            if len(foll_picks) >= 10:
+                break
+            posts = min(3, rem_f // cand["fee_inr"])
             if posts > 0:
                 foll_picks.append((cand, posts))
                 rem_f -= posts * cand["fee_inr"]
@@ -384,7 +388,9 @@ class SpendItRightEngine:
         our_followers = sum(p["followers"] for p in picked)
         foll_flags = sum(1 for c, _ in foll_picks if c["audit_status"] != "Clear")
         our_flags = sum(1 for p in picked if p["audit_status"] != "Clear")
-        vs_foll_pct = round(((exp_p50 - foll_p50) / max(foll_p50, 1)) * 100.0, 1)
+        our_eff = exp_p50 / max(total_spend, 1)
+        foll_eff = foll_p50 / max(foll_spend, 1)
+        vs_foll_pct = round(((our_eff - foll_eff) / max(foll_eff, 1e-9)) * 100.0, 1)
 
         # Identify explicit Agent Disagreements (high predicted ROI or high followers, but Auditor flagged/verify!)
         disagreements = []
@@ -444,10 +450,9 @@ class SpendItRightEngine:
                 "expected_engagement_p50": int(exp_p50),
                 "expected_engagement_p10": int(exp_p10),
                 "expected_engagement_p90": int(exp_p90),
-                "est_views_p50_simulated": est_views_p50,
-                "est_views_p10_simulated": est_views_p10,
-                "est_views_p90_simulated": est_views_p90,
-                "cost_per_1k_eng_inr": round((total_spend / max(exp_p50, 1)) * 1000.0, 1),
+                "cost_per_1k_eng_inr": cpe_p50,
+                "cost_per_1k_eng_lo": cpe_lo,
+                "cost_per_1k_eng_hi": cpe_hi,
                 "vs_most_followed_pct": vs_foll_pct,
                 "most_followed_eng_p50": int(foll_p50),
                 "our_audit_flags": our_flags,
@@ -484,7 +489,7 @@ class SpendItRightEngine:
                 pr = self.predict_batch([raw_c], current_spec["primary_topic"], 1 if current_spec.get("prefer_tutorials") else 0)[0]
                 cand = {
                     "creator_id": cid, "persona": f"{TOPIC_LABELS.get(raw_c['primary_topic'], raw_c['primary_topic'])} · {raw_c['tier']}",
-                    "fee_inr": raw_c["fee_inr_simulated"], "pred_p50": int(pr["pred_p50"]),
+                    "fee_inr": raw_c["fee_inr"], "pred_p50": int(pr["pred_p50"]),
                     "pred_p10": int(pr["pred_p10"]), "pred_p90": int(pr["pred_p90"]),
                     "audit_status": raw_c["audit_status"], "audit_notes": raw_c["audit_notes"],
                     "topic_posts": raw_c["topic_counts"].get(current_spec["primary_topic"], 0),
@@ -506,7 +511,7 @@ class SpendItRightEngine:
                 reason_bits.append(f"lower risk-adjusted engagement per rupee at ₹{cand['fee_inr']:,}/post compared to the selected roster")
             reply = (
                 f"Here is why {cid} ({cand['persona']}) was held back: " + "; ".join(reason_bits) + ". "
-                f"Influencer Intel predicts {cand['pred_p50']:,} engagement/post (80% range: {cand['pred_p10']:,}–{cand['pred_p90']:,}) at ₹{cand['fee_inr']:,} [Simulated INR Rate]. "
+                f"Influencer Intel predicts {cand['pred_p50']:,} engagement/post (80% range: {cand['pred_p10']:,}–{cand['pred_p90']:,}) at ₹{cand['fee_inr']:,} (KollabKit 2026 India Rate Card). "
                 f"If we force {cid} into the plan, total expected engagement shifts by {eng_delta:+,}. "
                 f"Say 'Swap in {cid} anyway' if you want me to override and include them."
             )
