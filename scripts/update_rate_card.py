@@ -168,7 +168,8 @@ ax.set_title(
     fontsize=9.5, fontweight="bold", color="#0F172A")
 ax.set_ylabel("Real 2019 Engagement per ₹1,000", fontsize=9)
 ax.set_xticks(x); ax.set_xticklabels(names, fontsize=8.5)
-ax.legend(frameon=False, fontsize=8.5); ax.grid(axis="y", linestyle="--", alpha=0.4)
+ax.set_ylim(0, max(max(our_vals), max(foll_vals)) * 1.15)
+ax.legend(frameon=False, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2); ax.grid(axis="y", linestyle="--", alpha=0.4)
 for bar, b in zip(b1, backtest_results):
     lbl = f"{b['efficiency_lift_per_rupee_pct']:+.0f}%"
     col = "#0F766E" if b["efficiency_lift_per_rupee_pct"] >= 0 else "#B91C1C"
