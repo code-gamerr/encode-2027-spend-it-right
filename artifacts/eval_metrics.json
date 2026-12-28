@@ -1,0 +1,182 @@
+{
+  "dataset": {
+    "source": "ishanayal16/influencer_data (Hugging Face, public Instagram influencer posts)",
+    "total_posts": 38116,
+    "unique_creators": 450,
+    "train_posts": 23255,
+    "cal_posts": 5631,
+    "test_posts_2019": 8336,
+    "split_date": "2019-01-01",
+    "scrape_time_disclosure": "Followers, Following, and Posts were recorded at scrape time; primary model excludes them completely. Ablation with Followers is reported separately."
+  },
+  "check1_temporal_test": {
+    "influencer_intel_pre_post_only": {
+      "mae_log": 0.3254,
+      "rmse_log": 0.4651,
+      "r2_log": 0.9083,
+      "spearman": 0.9457,
+      "mdape_pct": 22.33
+    },
+    "ablation_with_scrape_followers": {
+      "mae_log": 0.3235,
+      "rmse_log": 0.462,
+      "r2_log": 0.9095,
+      "spearman": 0.9457,
+      "mdape_pct": 22.56
+    },
+    "subgroups": {
+      "sponsored_posts": {
+        "mae_log": 0.305,
+        "rmse_log": 0.4222,
+        "r2_log": 0.895,
+        "spearman": 0.9381,
+        "mdape_pct": 21.29
+      },
+      "organic_posts": {
+        "mae_log": 0.3284,
+        "rmse_log": 0.4712,
+        "r2_log": 0.9096,
+        "spearman": 0.9464,
+        "mdape_pct": 22.5
+      },
+      "giveaway_posts": {
+        "mae_log": 0.5246,
+        "rmse_log": 0.7423,
+        "r2_log": 0.7759,
+        "spearman": 0.8765,
+        "mdape_pct": 37.52
+      },
+      "non_giveaway_posts": {
+        "mae_log": 0.3175,
+        "rmse_log": 0.4507,
+        "r2_log": 0.9137,
+        "spearman": 0.9487,
+        "mdape_pct": 21.94
+      }
+    }
+  },
+  "check2_baselines": {
+    "full_test_8336": {
+      "influencer_intel": {
+        "mae_log": 0.3254,
+        "rmse_log": 0.4651,
+        "r2_log": 0.9083,
+        "spearman": 0.9457,
+        "mdape_pct": 22.33
+      },
+      "creator_recent_5_avg": {
+        "mae_log": 0.3341,
+        "rmse_log": 0.4803,
+        "r2_log": 0.9022,
+        "spearman": 0.9403,
+        "mdape_pct": 23.05
+      }
+    },
+    "llm_100_slice": {
+      "n_posts": 100,
+      "llm_model": "meta-llama/Llama-3.1-8B-Instruct (zero-shot via HF Router)",
+      "influencer_intel": {
+        "mae_log": 0.2493,
+        "rmse_log": 0.3425,
+        "r2_log": 0.9465,
+        "spearman": 0.9587,
+        "mdape_pct": 18.35
+      },
+      "recent_avg_baseline": {
+        "mae_log": 0.2468,
+        "rmse_log": 0.3424,
+        "r2_log": 0.9465,
+        "spearman": 0.9589,
+        "mdape_pct": 18.9
+      },
+      "llm_baseline": {
+        "mae_log": 0.9898,
+        "rmse_log": 1.2424,
+        "r2_log": 0.2959,
+        "spearman": 0.627,
+        "mdape_pct": 71.93
+      }
+    }
+  },
+  "check3_confidence_calibration": {
+    "target_coverage_pct": 80.0,
+    "raw_quantile_coverage_pct": 74.06,
+    "conformal_calibrated_coverage_pct": 79.69,
+    "conformal_q_hat": 0.0599,
+    "avg_log_interval_width": 1.021,
+    "low_topic_exp_lt3": {
+      "coverage_pct": 75.82,
+      "avg_width": 1.063
+    },
+    "high_topic_exp_ge3": {
+      "coverage_pct": 80.11,
+      "avg_width": 1.016
+    }
+  },
+  "check4_plan_backtest_2019": {
+    "campaigns": [
+      {
+        "campaign": "College Sunscreen Launch",
+        "topic": "skincare_beauty",
+        "budget_inr": 1000000,
+        "spend_it_right_spend": 985000,
+        "spend_it_right_real_2019_eng": 306607.0,
+        "most_followed_spend": 1000000,
+        "most_followed_real_2019_eng": 276724.0,
+        "real_lift_vs_most_followed_pct": 10.8,
+        "our_flagged_creators": 0,
+        "most_followed_flagged_creators": 0
+      },
+      {
+        "campaign": "Plant Protein & Gym Line",
+        "topic": "fitness_wellness",
+        "budget_inr": 1000000,
+        "spend_it_right_spend": 1000000,
+        "spend_it_right_real_2019_eng": 72201.0,
+        "most_followed_spend": 995000,
+        "most_followed_real_2019_eng": 85567.0,
+        "real_lift_vs_most_followed_pct": -15.6,
+        "our_flagged_creators": 0,
+        "most_followed_flagged_creators": 0
+      },
+      {
+        "campaign": "Healthy Campus Snacks",
+        "topic": "food_beverages",
+        "budget_inr": 1000000,
+        "spend_it_right_spend": 990000,
+        "spend_it_right_real_2019_eng": 87014.0,
+        "most_followed_spend": 990000,
+        "most_followed_real_2019_eng": 82100.0,
+        "real_lift_vs_most_followed_pct": 6.0,
+        "our_flagged_creators": 0,
+        "most_followed_flagged_creators": 2
+      },
+      {
+        "campaign": "Student Audio & Tech",
+        "topic": "tech_gadgets",
+        "budget_inr": 1000000,
+        "spend_it_right_spend": 1000000,
+        "spend_it_right_real_2019_eng": 76852.0,
+        "most_followed_spend": 1000000,
+        "most_followed_real_2019_eng": 33532.0,
+        "real_lift_vs_most_followed_pct": 129.2,
+        "our_flagged_creators": 0,
+        "most_followed_flagged_creators": 1
+      },
+      {
+        "campaign": "Sustainable Streetwear",
+        "topic": "fashion_style",
+        "budget_inr": 1000000,
+        "spend_it_right_spend": 1000000,
+        "spend_it_right_real_2019_eng": 166335.0,
+        "most_followed_spend": 980000,
+        "most_followed_real_2019_eng": 137231.0,
+        "real_lift_vs_most_followed_pct": 21.2,
+        "our_flagged_creators": 0,
+        "most_followed_flagged_creators": 0
+      }
+    ],
+    "avg_real_lift_vs_most_followed_pct": 30.3,
+    "pricing_note": "Creator fees in INR (Rs. 25,000 to Rs. 6,50,000) are simulated using a transparent follower + engagement rate card; all engagement outcomes are REAL 2019 held-out posts."
+  }
+}

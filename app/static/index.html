@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spend It Right — AI Creator Campaign Co-Pilot | MedMxLabs</title>
+<style>
+  :root {
+    --bg: #F8FAFC; --surface: #FFFFFF; --ink: #0F172A; --muted: #475569; --subtle: #64748B;
+    --border: #E2E8F0; --teal: #0F766E; --teal-soft: #CCFBF1; --teal-dark: #115E59;
+    --amber: #B45309; --amber-soft: #FEF3C7; --red: #B91C1C; --red-soft: #FEE2E2;
+    --blue: #0369A1; --blue-soft: #E0F2FE; --radius: 14px;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.04);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #0F766E, #0284C7); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 16px; }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand small { display: block; color: var(--subtle); font-size: 12px; }
+  .nav-tabs { display: flex; gap: 8px; align-items: center; }
+  .tab-btn { border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .sandbox-pill { font-size: 11px; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 5px 10px; border-radius: 999px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 24px 64px; }
+  .goal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 22px; }
+  .goal-card h2 { margin: 0 0 6px; font-size: 19px; letter-spacing: -0.02em; }
+  .goal-card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .goal-row { display: flex; gap: 10px; }
+  .goal-input { flex: 1; padding: 13px 16px; border-radius: 11px; border: 1.5px solid #CBD5E1; font-size: 15px; outline: none; }
+  .goal-input:focus { border-color: var(--teal); }
+  .btn-primary { background: var(--teal); color: #fff; border: none; padding: 12px 22px; border-radius: 11px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--border); padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-outline:hover { background: #F1F5F9; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { background: #F1F5F9; color: var(--ink); border: 1px solid transparent; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer; }
+  .chip:hover { border-color: var(--teal); background: #F0FDFA; color: var(--teal-dark); }
+  .grid-main { display: grid; grid-template-columns: 1fr 370px; gap: 22px; align-items: start; }
+  @media (max-width: 980px) { .grid-main { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px; }
+  .card-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .card-title h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
+  .strategy-strip { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 16px; background: #F0FDFA; border: 1px solid #99F6E4; border-radius: 12px; margin-bottom: 18px; font-size: 13px; color: #134E4A; align-items: center; }
+  .strategy-strip strong { color: #0F172A; }
+  .sep { color: #94A3B8; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 11px; font-weight: 700; color: var(--subtle); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .val { font-size: 21px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -0.02em; }
+  .kpi .sub { font-size: 12px; color: var(--muted); }
+  .kpi.highlight { background: linear-gradient(135deg, #0F766E, #0D9488); color: #fff; border: none; }
+  .kpi.highlight .lbl, .kpi.highlight .sub { color: #CCFBF1; }
+  .pick-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; background: #FFFFFF; }
+  .pick-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .pick-id { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .pick-persona { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .b-clear { background: var(--teal-soft); color: var(--teal-dark); }
+  .b-verify { background: var(--amber-soft); color: var(--amber); }
+  .b-flagged { background: var(--red-soft); color: var(--red); }
+  .b-trend { background: var(--blue-soft); color: var(--blue); }
+  .b-sim { background: #F1F5F9; color: var(--subtle); font-weight: 600; }
+  .pick-spend { text-align: right; }
+  .pick-spend .amt { font-size: 17px; font-weight: 800; color: var(--teal-dark); }
+  .pick-spend .posts { font-size: 12px; color: var(--muted); }
+  .range-box { margin: 12px 0; padding: 10px 12px; background: #F8FAFC; border-radius: 10px; border: 1px solid #E2E8F0; }
+  .range-row { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+  .range-bar-bg { height: 8px; background: #E2E8F0; border-radius: 99px; position: relative; }
+  .range-bar-fill { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, #5EEAD4, #0F766E); border-radius: 99px; }
+  .range-dot { position: absolute; top: -2px; width: 12px; height: 12px; background: #0F172A; border-radius: 50%; border: 2px solid #fff; }
+  .reason-box { font-size: 13px; color: var(--ink); margin: 8px 0 4px; }
+  .risk-box { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .disagree-card { border-left: 4px solid #D97706; background: #FFFBEB; border-radius: 0 10px 10px 0; padding: 12px 14px; margin-bottom: 10px; font-size: 13px; }
+  .disagree-card .d-head { font-weight: 700; color: #92400E; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .disagree-card ul { margin: 4px 0 6px; padding-left: 18px; color: #451A03; }
+  .disagree-card .d-settle { font-weight: 600; color: #0F172A; }
+  .rail { position: sticky; top: 76px; }
+  .chat-log { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; line-height: 1.45; }
+  .msg.bot { background: #F1F5F9; color: var(--ink); align-self: flex-start; }
+  .msg.user { background: var(--teal); color: #fff; align-self: flex-end; }
+  .diff-pill { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #DCFCE7; color: #166534; }
+  .push-row { display: flex; gap: 8px; }
+  .push-input { flex: 1; padding: 10px 12px; border-radius: 9px; border: 1.5px solid #CBD5E1; font-size: 13.5px; }
+  .push-input:focus { outline: none; border-color: var(--teal); }
+  .quick-asks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .q-chip { font-size: 11.5px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .q-chip:hover { border-color: var(--teal); color: var(--teal-dark); }
+  .approved-banner { display: none; background: #ECFDF5; border: 1.5px solid #10B981; border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; color: #065F46; font-size: 14px; align-items: center; justify-content: space-between; }
+  .hidden { display: none !important; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--subtle); font-weight: 700; font-size: 11.5px; text-transform: uppercase; }
+  .sens-box { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: #F0FDFA; border: 1px solid #99F6E4; border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  .slider-grp label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .slider-grp input[type=range] { width: 100%; accent-color: var(--teal); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">SR</div>
+    <div>
+      <h1>Spend It Right</h1>
+      <small>AI-Native Creator Budget Co-Pilot · Team MedMxLabs (EnCode 2027)</small>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <span class="sandbox-pill">As of Jan 1, 2019 · Real Anonymized Posts</span>
+    <button class="tab-btn active" id="tabPlan" onclick="switchTab('plan')">Campaign Co-Pilot</button>
+    <button class="tab-btn" id="tabEval" onclick="switchTab('eval')">Model Proof &amp; Sensitivity</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="viewPlan">
+    <div class="goal-card">
+      <h2>Tell me your campaign goal and budget in plain words.</h2>
+      <p>No search forms or filter walls. Trend Scout, Influencer Intel (trained quantile + conformal model), and Campaign Auditor collaborate to return one clear spending plan you can question and reshape.</p>
+      <div class="goal-row">
+        <input id="goalInput" class="goal-input" type="text"
+          value="We are launching a sunscreen for college students and we have ₹10 lakh."
+          placeholder="e.g. We are launching a sunscreen for college students and we have ₹10 lakh." />
+        <button class="btn-primary" onclick="runPlan()">Build Plan</button>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="useExample('We are launching a sunscreen for college students and we have ₹10 lakh.')">College Sunscreen · ₹10L</span>
+        <span class="chip" onclick="useExample('Launching a plant-protein brand for gym beginners with ₹8,00,000 — avoid giveaway spam.')">Plant Protein · ₹8L</span>
+        <span class="chip" onclick="useExample('Promote healthy campus snacks with ₹10,00,000, focus on tutorials and micro-creators.')">Campus Snacks · ₹10L</span>
+        <span class="chip" onclick="useExample('Student headphones and audio launch, ₹12 lakh budget, strict audit — no flags.')">Student Audio · ₹12L</span>
+      </div>
+    </div>
+
+    <div id="approvedBanner" class="approved-banner">
+      <div><strong>Plan Approved!</strong> Ready for creator outreach. <span id="approvedSummary"></span></div>
+      <button class="btn-outline" onclick="downloadBrief()">Download Brief (JSON)</button>
+    </div>
+
+    <div id="strategyStrip" class="strategy-strip"></div>
+    <div class="kpis" id="kpiStrip"></div>
+
+    <div class="grid-main">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <h3>Recommended Spending Plan <span class="badge b-sim">Simulated INR Rates · Real Post Model</span></h3>
+            <button class="btn-primary" style="padding:8px 16px;font-size:13px;" onclick="approvePlan()">Approve Plan</button>
+          </div>
+          <div id="picksList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <h3>Agent Disagreements Settled</h3>
+            <span class="badge b-verify">Trend Scout vs Influencer Intel vs Campaign Auditor</span>
+          </div>
+          <div id="disagreementsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <h3>Trade-Offs &amp; What Was Given Up</h3>
+          </div>
+          <ul id="tradeoffsList" style="margin:0;padding-left:18px;font-size:13.5px;color:#334155;"></ul>
+        </div>
+      </div>
+
+      <div class="rail">
+        <div class="card">
+          <div class="card-title">
+            <h3>Question or Push Back</h3>
+            <span class="badge b-clear">Live Re-Optimizer</span>
+          </div>
+          <div id="chatLog" class="chat-log"></div>
+          <div class="push-row">
+            <input id="pushInput" class="push-input" type="text" placeholder="e.g. Cut the budget to ₹6,00,000"
+              onkeydown="if(event.key==='Enter') sendPushback()" />
+            <button class="btn-primary" style="padding:10px 14px;font-size:13px;" onclick="sendPushback()">Send</button>
+          </div>
+          <div id="quickAsks" class="quick-asks"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <h3>Considered &amp; Held Back</h3>
+            <span class="badge b-sim">Ask "Why not?"</span>
+          </div>
+          <div id="altList" style="font-size:12.5px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewEval" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <h3>Live Prediction Coupling Check (Plan Adapts When Influencer Intel Changes)</h3>
+        <span class="badge b-clear">Trained Model Coupled</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
+        Drag either slider below to perturb Influencer Intel's live predictions or uncertainty aversion and watch the spending plan re-optimize immediately.
+      </p>
+      <div class="sens-box">
+        <div class="slider-grp">
+          <label>Uncertainty Aversion (&lambda;): <span id="lamVal">0.35</span></label>
+          <input type="range" id="lamSlider" min="0" max="0.7" step="0.05" value="0.35" oninput="runSensitivity()" />
+        </div>
+        <div class="slider-grp">
+          <label>Top-Pick Prediction Shock (<span id="shockCid">CR-001</span>): <span id="shockVal">1.00x</span></label>
+          <input type="range" id="shockSlider" min="0.4" max="1.4" step="0.1" value="1.0" oninput="runSensitivity()" />
+        </div>
+      </div>
+      <div id="sensResult" style="font-size:13.5px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>4 Required Evaluation Checks (Real Held-Out 2019 Posts — Zero Invented Numbers)</h3>
+        <span class="badge b-trend">38,116 Real Posts · 450 Anonymized Creators</span>
+      </div>
+      <div id="evalTables"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPlan = null;
+let evalData = null;
+
+function fmtINR(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+function fmtNum(n) {
+  n = Number(n || 0);
+  if (n >= 1000000) return (n / 1000000).toFixed(2) + "M";
+  if (n >= 1000) return (n / 1000).toFixed(1) + "k";
+  return String(Math.round(n));
+}
+function signStr(n) { return (n >= 0 ? "+" : "") + n; }
+
+function switchTab(tab) {
+  document.getElementById("viewPlan").classList.toggle("hidden", tab !== "plan");
+  document.getElementById("viewEval").classList.toggle("hidden", tab !== "eval");
+  document.getElementById("tabPlan").classList.toggle("active", tab === "plan");
+  document.getElementById("tabEval").classList.toggle("active", tab === "eval");
+  if (tab === "eval" && !evalData) loadEvaluation();
+  if (tab === "eval" && currentPlan && currentPlan.picks.length) {
+    document.getElementById("shockCid").textContent = currentPlan.picks[0].creator_id;
+    runSensitivity();
+  }
+}
+
+function useExample(txt) {
+  document.getElementById("goalInput").value = txt;
+  runPlan();
+}
+
+async function runPlan() {
+  const goal = document.getElementById("goalInput").value.trim();
+  if (!goal) return;
+  document.getElementById("approvedBanner").style.display = "none";
+  const res = await fetch("/api/plan", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ goal: goal })
+  });
+  currentPlan = await res.json();
+  document.getElementById("chatLog").innerHTML = "";
+  appendMsg("bot",
+    "I inferred a " + currentPlan.spec.primary_topic_label + " plan for " + currentPlan.spec.audience +
+    " with a " + fmtINR(currentPlan.spec.budget_inr) + " budget. Topic trend is " +
+    currentPlan.trend_scout.stage + " (" + signStr(currentPlan.trend_scout.forecast_growth_pct) +
+    "% 4-wk forecast). Ask me to adjust budget, question any creator, or tighten audit rules."
+  );
+  renderPlan(currentPlan);
+}
+
+function renderPlan(plan) {
+  const s = plan.summary;
+  const sp = plan.spec;
+  const tr = plan.trend_scout;
+
+  document.getElementById("strategyStrip").innerHTML =
+    "<span><strong>Inferred Topic:</strong> " + sp.primary_topic_label + " (" + tr.stage + " " + signStr(tr.forecast_growth_pct) + "%)</span>" +
+    "<span class='sep'>|</span>" +
+    "<span><strong>Audience:</strong> " + sp.audience + "</span>" +
+    "<span class='sep'>|</span>" +
+    "<span><strong>Format:</strong> " + (sp.prefer_tutorials ? "Tutorials & Routines" : "General Creator Posts") + "</span>" +
+    "<span class='sep'>|</span>" +
+    "<span><strong>Avoiding:</strong> " + sp.avoid.join(", ") + "</span>";
+
+  document.getElementById("kpiStrip").innerHTML =
+    "<div class='kpi highlight'><div class='lbl'>Recommended Spend</div><div class='val'>" + fmtINR(s.total_spend_inr) + "</div>" +
+    "<div class='sub'>" + s.num_creators + " creators · " + s.total_posts + " posts · " + fmtINR(s.remaining_inr) + " reserve</div></div>" +
+    "<div class='kpi'><div class='lbl'>Expected Engagement (80% Range)</div><div class='val'>" + fmtNum(s.expected_engagement_p50) + "</div>" +
+    "<div class='sub'>Calibrated 80%: " + fmtNum(s.expected_engagement_p10) + " – " + fmtNum(s.expected_engagement_p90) + "</div></div>" +
+    "<div class='kpi'><div class='lbl'>Est. Views (Simulated 8x)</div><div class='val'>" + fmtNum(s.est_views_p50_simulated) + "</div>" +
+    "<div class='sub'>Range: " + fmtNum(s.est_views_p10_simulated) + " – " + fmtNum(s.est_views_p90_simulated) + "</div></div>" +
+    "<div class='kpi'><div class='lbl'>vs. Most-Followed Creators</div><div class='val' style='color:" + (s.vs_most_followed_pct >= 0 ? "#0F766E" : "#B45309") + "'>" + signStr(s.vs_most_followed_pct) + "%</div>" +
+    "<div class='sub'>Audit flags: " + s.our_audit_flags + " (ours) vs " + s.most_followed_audit_flags + " (naive)</div></div>";
+
+  const maxP90 = Math.max.apply(null, plan.picks.map(function(p){ return p.pred_p90; }).concat([1]));
+  document.getElementById("picksList").innerHTML = plan.picks.map(function(p) {
+    const bCls = p.audit_status === "Clear" ? "b-clear" : (p.audit_status === "Verify" ? "b-verify" : "b-flagged");
+    const loPct = Math.min(92, (p.pred_p10 / maxP90) * 100);
+    const hiPct = Math.min(100, Math.max(loPct + 4, (p.pred_p90 / maxP90) * 100));
+    const medPct = Math.min(97, Math.max(loPct, (p.pred_p50 / maxP90) * 100));
+    return "<div class='pick-card'>" +
+      "<div class='pick-top'><div>" +
+        "<div class='pick-id'>" + p.creator_id + " <span style='font-weight:500;font-size:13px;color:#64748B;'>(" + fmtNum(p.followers) + " followers)</span></div>" +
+        "<div class='pick-persona'>" + p.persona + " · Brand Fit " + p.brand_fit_pct + "% · Confidence: " + p.confidence_label + "</div>" +
+        "<div class='badges'>" +
+          "<span class='badge " + bCls + "'>Auditor: " + p.audit_status + "</span>" +
+          "<span class='badge b-trend'>Trend: " + p.trend_stage + "</span>" +
+          "<span class='badge b-sim'>" + signStr(p.lift_vs_usual_pct) + "% vs usual posts</span>" +
+          (p.override_note ? "<span class='badge b-verify'>" + p.override_note + "</span>" : "") +
+        "</div></div>" +
+        "<div class='pick-spend'><div class='amt'>" + fmtINR(p.spend_inr) + "</div>" +
+        "<div class='posts'>" + p.posts + " post" + (p.posts > 1 ? "s" : "") + " × " + fmtINR(p.fee_inr) + "</div></div></div>" +
+      "<div class='range-box'><div class='range-row'>" +
+        "<span><strong>Predicted per post:</strong> " + fmtNum(p.pred_p50) + " engagement</span>" +
+        "<span><strong>80% calibrated range:</strong> " + fmtNum(p.pred_p10) + " – " + fmtNum(p.pred_p90) + "</span></div>" +
+        "<div class='range-bar-bg'><div class='range-bar-fill' style='left:" + loPct + "%;width:" + (hiPct - loPct) + "%;'></div>" +
+        "<div class='range-dot' style='left:calc(" + medPct + "% - 6px);'></div></div></div>" +
+      "<div class='reason-box'><strong>Why back them:</strong> " + p.why_text + "</div>" +
+      "<div class='risk-box'><strong>What could prove us wrong:</strong> " + p.risk_text + "</div>" +
+      "<div><button class='btn-outline' onclick=\"quickPush('Exclude " + p.creator_id + "')\">Exclude " + p.creator_id + "</button></div>" +
+    "</div>";
+  }).join("");
+
+  document.getElementById("disagreementsList").innerHTML = plan.disagreements.length ? plan.disagreements.map(function(d) {
+    return "<div class='disagree-card'><div class='d-head'><span>" + d.creator_id + " (" + d.persona + ") — " + fmtINR(d.fee_inr) + "/post</span>" +
+      "<span class='badge " + (d.audit_status === "Flagged" ? "b-flagged" : "b-verify") + "'>" + d.audit_status + "</span></div>" +
+      "<ul><li><strong>Trend Scout:</strong> " + d.trend_view + "</li>" +
+      "<li><strong>Influencer Intel:</strong> " + d.intel_view + "</li>" +
+      "<li><strong>Campaign Auditor:</strong> " + d.auditor_view + "</li></ul>" +
+      "<div class='d-settle'>Settlement: " + d.settlement + "</div></div>";
+  }).join("") : "<p style='font-size:13px;color:var(--muted);'>No major agent conflicts in this cohort — all top ROI picks cleared Campaign Auditor checks.</p>";
+
+  document.getElementById("tradeoffsList").innerHTML = plan.tradeoffs.map(function(t) {
+    return "<li style='margin-bottom:6px;'>" + t + "</li>";
+  }).join("");
+
+  const altId = plan.alternatives.length ? plan.alternatives[0].creator_id : "CR-010";
+  document.getElementById("quickAsks").innerHTML =
+    "<span class='q-chip' onclick=\"quickPush('Cut the budget to ₹6,00,000')\">Cut budget to ₹6L</span>" +
+    "<span class='q-chip' onclick=\"quickPush('Why not " + altId + "?')\">Why not " + altId + "?</span>" +
+    "<span class='q-chip' onclick=\"quickPush('Swap in " + altId + " anyway')\">Swap in " + altId + "</span>" +
+    "<span class='q-chip' onclick=\"quickPush('Strict audit — Clear creators only')\">Clear audit only</span>" +
+    "<span class='q-chip' onclick=\"quickPush('Focus more on micro-creators')\">More micro-creators</span>";
+
+  document.getElementById("altList").innerHTML = plan.alternatives.slice(0, 5).map(function(a) {
+    return "<div style='display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #F1F5F9;'>" +
+      "<div><strong>" + a.creator_id + "</strong> · " + a.tier + " (" + fmtINR(a.fee_inr) + ")<br/>" +
+      "<span style='color:#64748B;'>Pred " + fmtNum(a.pred_p50) + " · Auditor: " + a.audit_status + "</span></div>" +
+      "<button class='btn-outline' style='padding:4px 9px;font-size:11.5px;' onclick=\"quickPush('Why not " + a.creator_id + "?')\">Why not?</button></div>";
+  }).join("");
+}
+
+function appendMsg(role, text, diff) {
+  const log = document.getElementById("chatLog");
+  const d = document.createElement("div");
+  d.className = "msg " + role;
+  let html = text;
+  if (diff) {
+    html += "<br/><span class='diff-pill'>Spend " + (diff.spend_delta_inr >= 0 ? "+" : "") + fmtINR(diff.spend_delta_inr) +
+      " · Eng " + (diff.eng_delta_p50 >= 0 ? "+" : "") + fmtNum(diff.eng_delta_p50) + "</span>";
+  }
+  d.innerHTML = html;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+function quickPush(txt) {
+  document.getElementById("pushInput").value = txt;
+  sendPushback();
+}
+
+async function sendPushback() {
+  const inp = document.getElementById("pushInput");
+  const msg = inp.value.trim();
+  if (!msg || !currentPlan) return;
+  inp.value = "";
+  appendMsg("user", msg);
+  const res = await fetch("/api/pushback", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ message: msg, spec: currentPlan.spec, plan: currentPlan })
+  });
+  const data = await res.json();
+  appendMsg("bot", data.reply, data.diff);
+  if (data.plan_changed) {
+    currentPlan = data.plan;
+    document.getElementById("approvedBanner").style.display = "none";
+    renderPlan(currentPlan);
+  }
+}
+
+function approvePlan() {
+  if (!currentPlan) return;
+  const s = currentPlan.summary;
+  document.getElementById("approvedSummary").textContent =
+    s.num_creators + " creators, " + s.total_posts + " posts, " + fmtINR(s.total_spend_inr) +
+    " total spend, expected " + fmtNum(s.expected_engagement_p50) + " engagement (80% range " +
+    fmtNum(s.expected_engagement_p10) + "–" + fmtNum(s.expected_engagement_p90) + ").";
+  document.getElementById("approvedBanner").style.display = "flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function downloadBrief() {
+  if (!currentPlan) return;
+  const blob = new Blob([JSON.stringify(currentPlan, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "spend_it_right_approved_plan.json";
+  a.click();
+}
+
+async function runSensitivity() {
+  if (!currentPlan) return;
+  const lam = parseFloat(document.getElementById("lamSlider").value);
+  const mult = parseFloat(document.getElementById("shockSlider").value);
+  const cid = document.getElementById("shockCid").textContent;
+  document.getElementById("lamVal").textContent = lam.toFixed(2);
+  document.getElementById("shockVal").textContent = mult.toFixed(2) + "x";
+  const res = await fetch("/api/sensitivity", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ spec: currentPlan.spec, uncertainty_aversion: lam, prediction_shock_id: cid, prediction_shock_mult: mult })
+  });
+  const sp = await res.json();
+  document.getElementById("sensResult").innerHTML =
+    "<strong>Live Re-Optimized Roster:</strong> " + sp.picks.map(function(p){ return p.creator_id + " (" + p.posts + "p, " + fmtINR(p.spend_inr) + ")"; }).join(" · ") +
+    "<br/><strong>Total Spend:</strong> " + fmtINR(sp.summary.total_spend_inr) +
+    " · <strong>Expected Engagement:</strong> " + fmtNum(sp.summary.expected_engagement_p50) +
+    " (80% range " + fmtNum(sp.summary.expected_engagement_p10) + " – " + fmtNum(sp.summary.expected_engagement_p90) + ")";
+}
+
+async function loadEvaluation() {
+  const res = await fetch("/api/evaluation");
+  evalData = await res.json();
+  const ev = evalData.eval;
+  const c1 = ev.check1_temporal_test;
+  const c2 = ev.check2_baselines;
+  const c3 = ev.check3_confidence_calibration;
+  const c4 = ev.check4_plan_backtest_2019;
+
+  document.getElementById("evalTables").innerHTML =
+    "<p style='font-size:13px;color:var(--muted);'><strong>Dataset:</strong> " + ev.dataset.source + " — " +
+    ev.dataset.total_posts.toLocaleString() + " real anonymized posts across " + ev.dataset.unique_creators +
+    " creators. Strict temporal split at <strong>" + ev.dataset.split_date + "</strong> (Train: " +
+    ev.dataset.train_posts.toLocaleString() + ", Cal: " + ev.dataset.cal_posts.toLocaleString() +
+    ", Held-out 2019 Test: " + ev.dataset.test_posts_2019.toLocaleString() + "). <em>" + ev.dataset.scrape_time_disclosure + "</em></p>" +
+    "<h4>Check 1 &amp; 2: Temporal Prediction Accuracy vs. Baselines</h4>" +
+    "<table><thead><tr><th>Model / Slice</th><th>MAE (log1p)</th><th>RMSE (log1p)</th><th>R²</th><th>Spearman &rho;</th><th>MdAPE (%)</th></tr></thead><tbody>" +
+    "<tr><td><strong>Influencer Intel (Pre-Post Only, n=8,336)</strong></td><td><strong>" + c1.influencer_intel_pre_post_only.mae_log + "</strong></td><td><strong>" + c1.influencer_intel_pre_post_only.rmse_log + "</strong></td><td>" + c1.influencer_intel_pre_post_only.r2_log + "</td><td>" + c1.influencer_intel_pre_post_only.spearman + "</td><td><strong>" + c1.influencer_intel_pre_post_only.mdape_pct + "%</strong></td></tr>" +
+    "<tr><td>Creator Recent 5-Post Avg (n=8,336)</td><td>" + c2.full_test_8336.creator_recent_5_avg.mae_log + "</td><td>" + c2.full_test_8336.creator_recent_5_avg.rmse_log + "</td><td>" + c2.full_test_8336.creator_recent_5_avg.r2_log + "</td><td>" + c2.full_test_8336.creator_recent_5_avg.spearman + "</td><td>" + c2.full_test_8336.creator_recent_5_avg.mdape_pct + "%</td></tr>" +
+    "<tr><td>Ablation: + Scrape-Time Followers (n=8,336)</td><td>" + c1.ablation_with_scrape_followers.mae_log + "</td><td>" + c1.ablation_with_scrape_followers.rmse_log + "</td><td>" + c1.ablation_with_scrape_followers.r2_log + "</td><td>" + c1.ablation_with_scrape_followers.spearman + "</td><td>" + c1.ablation_with_scrape_followers.mdape_pct + "%</td></tr>" +
+    "<tr><td><strong>Influencer Intel (LLM Slice, n=" + c2.llm_100_slice.n_posts + ")</strong></td><td><strong>" + c2.llm_100_slice.influencer_intel.mae_log + "</strong></td><td>" + c2.llm_100_slice.influencer_intel.rmse_log + "</td><td>" + c2.llm_100_slice.influencer_intel.r2_log + "</td><td>" + c2.llm_100_slice.influencer_intel.spearman + "</td><td><strong>" + c2.llm_100_slice.influencer_intel.mdape_pct + "%</strong></td></tr>" +
+    "<tr><td>Llama-3.1-8B Zero-Shot LLM (n=" + c2.llm_100_slice.n_posts + ")</td><td>" + c2.llm_100_slice.llm_baseline.mae_log + "</td><td>" + c2.llm_100_slice.llm_baseline.rmse_log + "</td><td>" + c2.llm_100_slice.llm_baseline.r2_log + "</td><td>" + c2.llm_100_slice.llm_baseline.spearman + "</td><td>" + c2.llm_100_slice.llm_baseline.mdape_pct + "%</td></tr>" +
+    "</tbody></table>" +
+    "<h4 style='margin-top:18px;'>Check 3: 80% Confidence Interval Calibration (n=8,336 Held-Out 2019 Posts)</h4>" +
+    "<p style='font-size:13px;'>Raw Quantile [Q10, Q90] coverage: <strong>" + c3.raw_quantile_coverage_pct + "%</strong> &rarr; Conformal Calibrated (q_hat=" + c3.conformal_q_hat + "): <strong>" + c3.conformal_calibrated_coverage_pct + "%</strong> (target: 80.0%). Creators with &lt;3 prior topic posts get wider intervals (" + c3.low_topic_exp_lt3.avg_width + " log-width, " + c3.low_topic_exp_lt3.coverage_pct + "% cov) vs &ge;3 posts (" + c3.high_topic_exp_ge3.avg_width + ", " + c3.high_topic_exp_ge3.coverage_pct + "% cov).</p>" +
+    "<h4 style='margin-top:18px;'>Check 4: Campaign Plan Backtest on REAL 2019 Held-Out Posts (₹10,00,000 Budget)</h4>" +
+    "<table><thead><tr><th>Campaign</th><th>Spend It Right (Real 2019 Eng)</th><th>Most-Followed (Real 2019 Eng)</th><th>Real Lift</th><th>Flagged (Ours vs Naive)</th></tr></thead><tbody>" +
+    c4.campaigns.map(function(b) {
+      return "<tr><td><strong>" + b.campaign + "</strong></td><td>" + Math.round(b.spend_it_right_real_2019_eng).toLocaleString() + "</td><td>" +
+        Math.round(b.most_followed_real_2019_eng).toLocaleString() + "</td><td style='font-weight:700;color:" +
+        (b.real_lift_vs_most_followed_pct >= 0 ? "#0F766E" : "#B91C1C") + "'>" + signStr(b.real_lift_vs_most_followed_pct) + "%</td><td>" +
+        b.our_flagged_creators + " vs " + b.most_followed_flagged_creators + "</td></tr>";
+    }).join("") +
+    "</tbody></table><p style='font-size:12.5px;color:var(--muted);margin-top:8px;'><strong>Average real 2019 engagement lift vs. Most-Followed Creators: +" +
+    c4.avg_real_lift_vs_most_followed_pct + "%.</strong> " + c4.pricing_note + "</p>";
+}
+
+window.addEventListener("DOMContentLoaded", function() { runPlan(); });
+</script>
+</body>
+</html>
